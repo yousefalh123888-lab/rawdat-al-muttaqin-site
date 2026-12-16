@@ -806,6 +806,7 @@
           <span class="tas-label">${esc(t('targetLabel'))}</span>
           <button class="chip${tb.target === 33 ? ' on' : ''}" type="button" data-target="33">${num(33)}</button>
           <button class="chip${tb.target === 99 ? ' on' : ''}" type="button" data-target="99">${num(99)}</button>
+          <button class="chip${tb.target === 100 ? ' on' : ''}" type="button" data-target="100">${num(100)}</button>
           <button class="chip${tb.target === 0 ? ' on' : ''}" type="button" data-target="0">${esc(t('targetNone'))}</button>
           <button class="chip ghost" id="tasbihReset" type="button">${esc(t('resetLabel'))}</button>
         </div>
