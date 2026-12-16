@@ -1383,6 +1383,7 @@
       if (oldBtn) oldBtn.remove();
       img.style.display = '';
       img.alt = t('loading');
+      img.referrerPolicy = 'no-referrer';
       delete img.dataset.triedDirect;
       img.onload = () => { img.style.display = ''; const b = wrap.querySelector('.mr-retry'); if (b) b.remove(); const m = wrap.querySelector('.mr-err'); if (m) m.remove(); };
       img.src = `/mushaf/hafs/1024/page${String(page).padStart(3, '0')}.png`;
