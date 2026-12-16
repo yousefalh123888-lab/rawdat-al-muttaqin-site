@@ -213,7 +213,7 @@
   function avatarHTML(r, cls) {
     const extra = cls ? ' ' + cls : '';
     if (r.img) {
-      return `<span class="avatar${extra}"><img src="${esc(r.img)}" alt="${esc(r.name)}" loading="lazy"></span>`;
+      return `<span class="avatar${extra}"><img src="${esc(r.img)}" alt="${esc(r.name)}"></span>`;
     }
     return `<span class="avatar${extra}" style="--h:150">۞</span>`;
   }
@@ -901,7 +901,7 @@
     const p = state.playing;
     if (!p) { player.classList.remove('show'); queuePanel.hidden = true; return; }
     const tr = p.track;
-    if (tr.img) pAvatar.innerHTML = `<span class="avatar sm"><img src="${esc(tr.img)}" alt="${esc(p.reciter.name)}" loading="lazy"></span>`;
+    if (tr.img) pAvatar.innerHTML = `<span class="avatar sm"><img src="${esc(tr.img)}" alt="${esc(p.reciter.name)}"></span>`;
     else pAvatar.innerHTML = avatarHTML(p.reciter, 'sm');
     pTitle.textContent = trackTitle(tr);
     pReciter.textContent = tr.sub || (p.reciter.name + ' · ' + p.rec._label);
