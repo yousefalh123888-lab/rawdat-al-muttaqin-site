@@ -52,8 +52,17 @@
     let lbl = rec.n + (rec.s ? ' - ' + rec.s : '');
     if (rec.s === 'المصحف مع الترجمة' && rec.b && rec.b.includes('mushaf-with-translation')) {
       const seg = rec.b.split('/').filter(Boolean).pop() || '';
-      const lang = seg.replace(/^quranenc-/, '').replace(/-/g, ' ').trim();
-      if (lang) lbl += ' (' + lang + ')';
+      if (seg === 'mushaf-with-translation') return lbl; // default, no language label
+      let lang = seg.replace(/^quranenc-/, '').trim();
+      if (lang) {
+        // keep only the language part, drop organisation suffixes
+        lang = lang.split('-')[0];
+        lang = lang.charAt(0).toUpperCase() + lang.slice(1);
+        // map a few common slugs to nicer names
+        const map = { chinese: 'Chinese', dutch: 'Dutch', tagalog: 'Tagalog', portuguese: 'Portuguese', persian: 'Persian', english: 'English', french: 'French', spanish: 'Spanish', turkish: 'Turkish', russian: 'Russian', german: 'German', kurdish: 'Kurdish', korean: 'Korean', hungarian: 'Hungarian', greek: 'Greek', bosnian: 'Bosnian', portuguese: 'Portuguese', urdu: 'Urdu', albanian: 'Albanian', amazigh: 'Amazigh', hindi: 'Hindi' };
+        if (map[lang.toLowerCase()]) lang = map[lang.toLowerCase()];
+        lbl += ' (' + lang + ')';
+      }
     }
     return lbl;
   };
@@ -921,7 +930,7 @@
     setTitle(t('contactPageTitle'));
     app.innerHTML = `
       <div class="page-head"><div><h1>${esc(t('contactPageTitle'))}</h1><p class="section-sub">${esc(t('contactPageSub'))}</p></div></div>
-      <section class="about"><div><h2>${esc(t('contactPageTitle'))}</h2><p>${esc(t('contactPageText'))}</p></div></section>`;
+      <section class="about"><div><h2>${esc(t('contactPageTitle'))}</h2><p>${esc(t('contactPageText'))}</p><p><a href="mailto:yousefalh123888@gmail.com">yousefalh123888@gmail.com</a></p></div></section>`;
   }
   function renderPrivacy() {
     setTitle(t('privacyPageTitle'));
@@ -1147,7 +1156,7 @@
     const listEl = document.getElementById('radioList');
     const input = document.getElementById('radioSearch');
     function cleanRadioName(x) {
-      let n = String(x.n || '').replace(/---+/g, '').replace(/\*+/g, '').trim();
+      let n = String(x.n || '').replace(/\*+/g, '').replace(/-+/g, ' ').replace(/\s+/g, ' ').trim();
       if (/^(أذاعة|اذاعة)\s*$/.test(n)) return '';
       if (/قصص الأنبياء|صور من حياة/.test(n)) return '';
       return n || '';
@@ -1374,9 +1383,22 @@
       if (oldBtn) oldBtn.remove();
       img.style.display = '';
       img.alt = t('loading');
+      delete img.dataset.triedDirect;
+      img.onload = () => { img.style.display = ''; const b = wrap.querySelector('.mr-retry'); if (b) b.remove(); const m = wrap.querySelector('.mr-err'); if (m) m.remove(); };
+      img.src = `/mushaf/hafs/1024/page${String(page).padStart(3, '0')}.png`;
       img.onerror = () => {
+        const direct = `https://media.way2quran.com/mushaf/hafs/1024/page${String(page).padStart(3, '0')}.png`;
+        if (img.dataset.triedDirect !== '1') {
+          img.dataset.triedDirect = '1';
+          img.src = direct;
+          return;
+        }
         img.style.display = 'none';
         if (!wrap.querySelector('.mr-retry')) {
+          const msg = document.createElement('p');
+          msg.className = 'mr-err';
+          msg.textContent = t('mushafLoadError') || 'تعذر تحميل صورة الصفحة. تحقق من الاتصال ثم أعد المحاولة.';
+          wrap.appendChild(msg);
           const retry = document.createElement('button');
           retry.className = 'btn btn-outline btn-sm mr-retry';
           retry.type = 'button';
@@ -1385,8 +1407,6 @@
           wrap.appendChild(retry);
         }
       };
-      img.onload = () => { img.style.display = ''; const b = wrap.querySelector('.mr-retry'); if (b) b.remove(); };
-      img.src = `https://media.way2quran.com/mushaf/hafs/1024/page${String(page).padStart(3, '0')}.png`;
     }
     document.getElementById('mrPrev').addEventListener('click', () => { if (page > 1) { page--; draw(); } });
     document.getElementById('mrNext').addEventListener('click', () => { if (page < 604) { page++; draw(); } });
@@ -1473,6 +1493,7 @@
     setTitle(t('mDownloadMushaf'));
     app.innerHTML = `
       <div class="page-head"><div><h1>${esc(t('mDownloadMushaf'))}</h1><p class="section-sub">${esc(t('downloadMushafSub'))}</p></div></div>
+      <p class="section-sub" style="margin:0 0 14px">${esc(t('downloadMushafNote'))}</p>
       <div class="reciter-list">${pdfs.map(p => `<a class="reciter-row-item" href="${esc(absUrl(p.u))}" target="_blank" rel="noopener"><span class="rank">PDF</span><span class="reciter-info"><strong>${esc(p.t)}</strong><small>${esc(t('downloadTip'))} PDF</small></span><span class="surah-actions"><span class="icon-btn">${ICON.download}</span></span></a>`).join('')}</div>`;
   }
 
@@ -1943,6 +1964,10 @@
       renderContact(); setNav('');
     } else if (path === '/privacy' || path === '/privacy/') {
       renderPrivacy(); setNav('');
+    } else if (path === '/top' || path === '/top/') {
+      history.replaceState({}, '', '/popular'); renderPopular(); setNav(''); markMenu('/popular'); return;
+    } else if (path === '/clips' || path === '/clips/') {
+      history.replaceState({}, '', '/iconic'); renderIconic(); setNav(''); markMenu('/iconic'); return;
     } else if (path === '/404' || path === '/404/') {
       setTitle(t('notFound') || '404');
       app.innerHTML = `<div class="empty"><h2>404</h2><p>${esc(t('notFound') || 'الصفحة غير موجودة')}</p><a class="btn btn-gold" href="/" data-link>${esc(t('navHome'))}</a></div>`;

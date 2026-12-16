@@ -33,9 +33,9 @@ window.I18N = {
     shareWa: 'واتساب', shareCopy: 'نسخ الرابط', copied: 'تم نسخ النص والرابط', shareVia: 'مشاركة عبر واتساب',
     visitorsTotal: 'زائر', visitorsNow: 'الآن', liveStatsTitle: 'زوار الموقع',
 
-    notFound: 'الصفحة غير موجودة', retry: 'إعادة المحاولة',
+    notFound: 'الصفحة غير موجودة', retry: 'إعادة المحاولة', mushafLoadError: 'تعذر تحميل صورة الصفحة. تحقق من الاتصال ثم أعد المحاولة.', downloadMushafNote: 'التحميل: MP3 لكل سورة (من صفحة القارئ) ونسخ PDF للمصحف. لا يتوفر تحميل مصحف كامل ZIP.',
     aboutPageTitle: 'من نحن', aboutPageSub: 'عن روضة المتقين', aboutPageText: 'روضة المتقين منصة قرآنية مجانية للاستماع إلى القرآن الكريم وتحميله بصوت أكثر من ١٣٠٠ قارئ، مع إذاعات مباشرة، مصحف، تفسير، أذكار ومسبحة.',
-    contactPageTitle: 'تواصل معنا', contactPageSub: 'نحن هنا للمساعدة', contactPageText: 'للتواصل أو الإبلاغ عن مشكلة، راسلنا عبر البريد: support@example.com',
+    contactPageTitle: 'تواصل معنا', contactPageSub: 'نحن هنا للمساعدة', contactPageText: 'للتواصل أو الإبلاغ عن مشكلة، راسلنا عبر البريد: yousefalh123888@gmail.com',
     privacyPageTitle: 'الخصوصية', privacyPageSub: 'سياسة الخصوصية', privacyPageText: 'نحن نحترم خصوصيتك. يُستخدم التخزين المحلي لحفظ تفضيلاتك (اللغة، المفضلة، التقدم) على جهازك فقط.',
   },
   en: {
@@ -68,9 +68,9 @@ window.I18N = {
     tasbihTitle: 'Electronic Tasbih', tasbihSub: 'Tap the counter — the count is saved on this device', tasbihTap: 'Tap to count', totalLabel: 'Total', resetLabel: 'Reset', targetLabel: 'Target', targetNone: 'No limit', targetDone: 'Target reached',
     accountTitle: 'My account', loggedWelcome: 'Welcome, {name}', loggedNote: 'Your account is saved on this device only.', favEmpty: 'No reciters in favorites', showMore: 'Show more', partWord: 'Part',
 
-    notFound: 'Page not found', retry: 'Retry',
+    notFound: 'Page not found', retry: 'Retry', mushafLoadError: 'Could not load the page image. Check your connection and retry.', downloadMushafNote: 'Downloads: MP3 per surah (from a reciter page) and PDF copies of the Mushaf. A full-mushaf ZIP is not available.',
     aboutPageTitle: 'About us', aboutPageSub: 'About Rawdat Al-Muttaqin', aboutPageText: 'Rawdat Al-Muttaqin is a free Quran platform to listen and download the Holy Quran by 1300+ reciters, with live radio, mushaf, tafsir, adhkar and tasbih.',
-    contactPageTitle: 'Contact', contactPageSub: 'We are here to help', contactPageText: 'To contact us or report an issue, email: support@example.com',
+    contactPageTitle: 'Contact', contactPageSub: 'We are here to help', contactPageText: 'To contact us or report an issue, email: yousefalh123888@gmail.com',
     privacyPageTitle: 'Privacy', privacyPageSub: 'Privacy policy', privacyPageText: 'We respect your privacy. Local storage is used only to save your preferences (language, favorites, progress) on your device.',
 
     menuListen: 'Listen', menuRead: 'Read', menuHifz: 'Memorize',
