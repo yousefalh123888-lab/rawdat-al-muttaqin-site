@@ -1326,7 +1326,7 @@
         <span id="mrPage" class="mr-page"></span>
         <button id="mrNext" class="btn btn-outline btn-sm" type="button">${esc(t('nextPage'))}</button>
       </div>
-      <div class="mushaf-wrap"><img id="mrImg" class="mushaf-img" crossorigin="anonymous" alt="${esc(t('mMushafReader'))}"></div>`;
+      <div class="mushaf-wrap"><img id="mrImg" class="mushaf-img" alt="${esc(t('mMushafReader'))}"></div>`;
     const img = document.getElementById('mrImg');
     const wrap = document.querySelector('.mushaf-wrap');
     const lbl = document.getElementById('mrPage');
@@ -1337,7 +1337,6 @@
       if (oldBtn) oldBtn.remove();
       img.style.display = '';
       img.alt = t('loading');
-      img.src = `/mushaf/hafs/1024/page${String(page).padStart(3, '0')}.png?v=3`;
       img.onerror = () => {
         img.style.display = 'none';
         if (!wrap.querySelector('.mr-retry')) {
@@ -1350,6 +1349,7 @@
         }
       };
       img.onload = () => { img.style.display = ''; const b = wrap.querySelector('.mr-retry'); if (b) b.remove(); };
+      img.src = `/mushaf/hafs/1024/page${String(page).padStart(3, '0')}.png?v=3`;
     }
     document.getElementById('mrPrev').addEventListener('click', () => { if (page > 1) { page--; draw(); } });
     document.getElementById('mrNext').addEventListener('click', () => { if (page < 604) { page++; draw(); } });
