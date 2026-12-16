@@ -550,7 +550,7 @@
 
     function draw() {
       const q = input.value.trim();
-      let list = q ? reciters.filter(r => r._hay.includes(q)) : reciters.slice();
+      let list = q ? reciters.filter(r => r._hay.includes(q)) : reciters.slice().sort((a, b) => (b.l || 0) - (a.l || 0));
       if (fullOnly) list = list.filter(r => r._full);
       count.textContent = t('reciterCount', { n: num(list.length) });
       if (!list.length) { grid.innerHTML = `<div class="empty">${esc(t('noReciter'))}</div>`; return; }
@@ -1306,10 +1306,28 @@
       </div>
       <div class="mushaf-wrap"><img id="mrImg" class="mushaf-img" alt="${esc(t('mMushafReader'))}"></div>`;
     const img = document.getElementById('mrImg');
+    const wrap = document.querySelector('.mushaf-wrap');
     const lbl = document.getElementById('mrPage');
     function draw() {
-      img.src = `https://media.way2quran.com/mushaf/hafs/1024/page${String(page).padStart(3, '0')}.png?v=3`;
       lbl.textContent = `${num(page)} / ${num(604)}`;
+      // remove any previous retry button
+      const oldBtn = wrap.querySelector('.mr-retry');
+      if (oldBtn) oldBtn.remove();
+      img.style.display = '';
+      img.alt = t('loading');
+      img.src = `https://media.way2quran.com/mushaf/hafs/1024/page${String(page).padStart(3, '0')}.png?v=3`;
+      img.onerror = () => {
+        img.style.display = 'none';
+        if (!wrap.querySelector('.mr-retry')) {
+          const retry = document.createElement('button');
+          retry.className = 'btn btn-outline btn-sm mr-retry';
+          retry.type = 'button';
+          retry.textContent = t('loadMore') || 'إعادة المحاولة';
+          retry.addEventListener('click', () => draw());
+          wrap.appendChild(retry);
+        }
+      };
+      img.onload = () => { img.style.display = ''; const b = wrap.querySelector('.mr-retry'); if (b) b.remove(); };
     }
     document.getElementById('mrPrev').addEventListener('click', () => { if (page > 1) { page--; draw(); } });
     document.getElementById('mrNext').addEventListener('click', () => { if (page < 604) { page++; draw(); } });
@@ -1816,9 +1834,16 @@
     } else if ((m = path.match(/^\/s\/(\d+)\/?$/)) && surahByNum.has(+m[1])) {
       renderSurah(+m[1]);
       setNav('surahs');
+    } else if (path === '/404' || path === '/404/') {
+      setTitle(t('notFound') || '404');
+      app.innerHTML = `<div class="empty"><h2>404</h2><p>${esc(t('notFound') || 'الصفحة غير موجودة')}</p><a class="btn btn-gold" href="/" data-link>${esc(t('navHome'))}</a></div>`;
+      setNav('');
     } else {
-      renderHome();
-      setNav('home');
+      // unknown route -> show 404 instead of silently rendering home
+      history.replaceState({}, '', '/404');
+      setTitle(t('notFound') || '404');
+      app.innerHTML = `<div class="empty"><h2>404</h2><p>${esc(t('notFound') || 'الصفحة غير موجودة')}</p><a class="btn btn-gold" href="/" data-link>${esc(t('navHome'))}</a></div>`;
+      setNav('');
     }
     markMenu(path);
   }

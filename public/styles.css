@@ -96,8 +96,8 @@ body {
   display: flex;
   align-items: center;
   gap: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  overflow: visible;
+  flex-wrap: wrap;
 }
 .nav::-webkit-scrollbar { display: none; }
 
@@ -1612,3 +1612,7 @@ a.reciter-row-item { text-decoration: none; color: inherit; }
   .live-stats { height: 34px; padding: 0 8px; font-size: 0.68rem; gap: 6px; }
   .live-stats [data-i18n] { display: none; }
 }
+
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; margin-bottom: 10px; }
+.footer-links a { color: var(--muted); font-size: 0.85rem; }
+.footer-links a:hover { color: var(--gold-soft); }
