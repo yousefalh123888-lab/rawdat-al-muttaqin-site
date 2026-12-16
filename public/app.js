@@ -48,7 +48,15 @@
     }
     return out;
   }
-  const recLabel = rec => rec.n + (rec.s ? ' - ' + rec.s : '');
+  const recLabel = rec => {
+    let lbl = rec.n + (rec.s ? ' - ' + rec.s : '');
+    if (rec.s === 'المصحف مع الترجمة' && rec.b && rec.b.includes('mushaf-with-translation')) {
+      const seg = rec.b.split('/').filter(Boolean).pop() || '';
+      const lang = seg.replace(/^quranenc-/, '').replace(/-/g, ' ').trim();
+      if (lang) lbl += ' (' + lang + ')';
+    }
+    return lbl;
+  };
   for (const r of reciters) {
     let anyFull = false;
     for (const rec of r.recs) {
@@ -166,6 +174,18 @@
     'علي جابر', 'بندر بليلة', 'صلاح بو خاطر', 'عبدالله بصفر',
   ];
   const squash = s => s.replace(/\s+/g, '');
+  const norm = s => String(s || '').toLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/[إأآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/\s+/g, ' ').trim();
+  const matchHay = (hay, q) => {
+    const qn = norm(q);
+    if (!qn) return true;
+    const hn = norm(hay);
+    return qn.split(/\s+/).every(w => hn.includes(w));
+  };
 
   function getFeatured() {
     const picked = [];
@@ -298,7 +318,7 @@
     const list = m.querySelector('#pickerList');
     function draw(q) {
       const query = (q || '').trim();
-      const src = query ? reciters.filter(r => r._hay.includes(query)).slice(0, 30) : feat;
+      const src = query ? reciters.filter(r => matchHay(r._hay, query)).slice(0, 30) : feat;
       list.innerHTML = src.length
         ? src.map(r => `<a class="pick-item" href="/r/${r.id}" data-link>${avatarHTML(r, 'sm')}<span><strong>${esc(r.name)}</strong><small>${esc(reciterSub(r))}</small></span><span class="badge">${num(reciterSurahs(r).length)}</span></a>`).join('')
         : `<div class="result-empty">${esc(t('noReciter'))}</div>`;
@@ -493,8 +513,8 @@
     function drawResults(q) {
       const query = q.trim();
       if (!query) { results.hidden = true; results.innerHTML = ''; return; }
-      const recs = reciters.filter(r => r._hay.includes(query)).slice(0, 6);
-      const surs = surahs.filter(s => s.name.includes(query) || String(s.n) === query).slice(0, 6);
+      const recs = reciters.filter(r => matchHay(r._hay, query)).slice(0, 6);
+      const surs = surahs.filter(s => matchHay(s.name, query) || String(s.n) === query.trim()).slice(0, 6);
       let html = '';
       if (recs.length) {
         html += `<div class="results-label">${esc(t('resultsReciters'))}</div>` + recs.map(r =>
@@ -550,7 +570,7 @@
 
     function draw() {
       const q = input.value.trim();
-      let list = q ? reciters.filter(r => r._hay.includes(q)) : reciters.slice().sort((a, b) => (b.l || 0) - (a.l || 0));
+      let list = q ? reciters.filter(r => matchHay(r._hay, q)) : reciters.slice().sort((a, b) => (b.l || 0) - (a.l || 0));
       if (fullOnly) list = list.filter(r => r._full);
       count.textContent = t('reciterCount', { n: num(list.length) });
       if (!list.length) { grid.innerHTML = `<div class="empty">${esc(t('noReciter'))}</div>`; return; }
@@ -588,7 +608,7 @@
 
     function draw() {
       const q = input.value.trim();
-      const list = q ? surahs.filter(s => s.name.includes(q) || String(s.n) === q) : surahs;
+      const list = q ? surahs.filter(s => matchHay(s.name, q) || String(s.n) === q.trim()) : surahs;
       count.textContent = t('surahCount', { n: num(list.length) });
       grid.innerHTML = list.length ? list.map(surahCardHTML).join('') : `<div class="empty">${esc(t('noSurah'))}</div>`;
     }
@@ -721,7 +741,7 @@
 
     function draw() {
       const q = input.value.trim();
-      const list = q ? entries.filter(e => e.r._hay.includes(q) || e.rec._label.includes(q)) : entries;
+      const list = q ? entries.filter(e => matchHay(e.r._hay, q) || matchHay(e.rec._label, q)) : entries;
       if (!list.length) { listEl.innerHTML = `<div class="empty">${esc(t('noReciter'))}</div>`; return; }
       listEl.innerHTML = list.slice(0, limit).map(e => reciterRowHTML(e.r, e.ri, e.rec, e)).join('') +
         (list.length > limit ? `<div class="load-more-wrap"><button class="btn btn-outline btn-sm" id="recMore" type="button">${esc(t('showMore'))} (${num(list.length - limit)})</button></div>` : '');
@@ -1109,8 +1129,9 @@
     const input = document.getElementById('radioSearch');
     function draw() {
       const q = input.value.trim();
-      const list = q ? radios.filter(x => x.n.includes(q)) : radios;
-      listEl.innerHTML = list.length ? list.map(x => `<div class="reciter-row-item"><span class="rank">${ICON.radio || ''}</span><span class="reciter-info"><strong>${esc(x.n)}</strong><small>${esc(t('liveStream'))}</small></span><span class="surah-actions"><button class="icon-btn play-btn" type="button" data-radio="${radios.indexOf(x)}" title="${esc(t('listenTip'))}">${ICON.play}</button></span></div>`).join('') : `<div class="empty">${esc(t('noResults'))}</div>`;
+      const clean = n => String(n || '').replace(/---+/g, '').trim() || n;
+      const list = q ? radios.filter(x => matchHay(x.n, q)) : radios;
+      listEl.innerHTML = list.length ? list.map(x => `<div class="reciter-row-item"><span class="rank">${ICON.radio || ''}</span><span class="reciter-info"><strong>${esc(clean(x.n))}</strong><small>${esc(t('liveStream'))}</small></span><span class="surah-actions"><button class="icon-btn play-btn" type="button" data-radio="${radios.indexOf(x)}" title="${esc(t('listenTip'))}">${ICON.play}</button></span></div>`).join('') : `<div class="empty">${esc(t('noResults'))}</div>`;
     }
     listEl.addEventListener('click', e => {
       const b = e.target.closest('[data-radio]');
@@ -1305,7 +1326,7 @@
         <span id="mrPage" class="mr-page"></span>
         <button id="mrNext" class="btn btn-outline btn-sm" type="button">${esc(t('nextPage'))}</button>
       </div>
-      <div class="mushaf-wrap"><img id="mrImg" class="mushaf-img" alt="${esc(t('mMushafReader'))}"></div>`;
+      <div class="mushaf-wrap"><img id="mrImg" class="mushaf-img" crossorigin="anonymous" alt="${esc(t('mMushafReader'))}"></div>`;
     const img = document.getElementById('mrImg');
     const wrap = document.querySelector('.mushaf-wrap');
     const lbl = document.getElementById('mrPage');
@@ -1323,7 +1344,7 @@
           const retry = document.createElement('button');
           retry.className = 'btn btn-outline btn-sm mr-retry';
           retry.type = 'button';
-          retry.textContent = t('loadMore') || 'إعادة المحاولة';
+          retry.textContent = 'إعادة المحاولة';
           retry.addEventListener('click', () => draw());
           wrap.appendChild(retry);
         }
@@ -1755,6 +1776,19 @@
     if (open) { drop.hidden = false; b.classList.add('open'); }
   });
 
+  const hamburger = document.getElementById('hamburger');
+  const siteHeader = document.querySelector('.site-header');
+  if (hamburger && siteHeader) {
+    hamburger.addEventListener('click', e => {
+      e.stopPropagation();
+      siteHeader.classList.toggle('nav-open');
+      hamburger.setAttribute('aria-expanded', siteHeader.classList.contains('nav-open'));
+    });
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.site-header')) siteHeader.classList.remove('nav-open');
+    });
+  }
+
   /* ---------- Router ---------- */
   function setNav(key) {
     document.querySelectorAll('.nav a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === key));
@@ -1856,6 +1890,7 @@
     const target = p || '/';
     if ((location.pathname + location.search) !== target) history.pushState({}, '', target);
     hideMenus();
+    document.querySelector('.site-header')?.classList.remove('nav-open');
     render(target);
     if (hash) {
       requestAnimationFrame(() => {
