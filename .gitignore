@@ -1,0 +1,10 @@
+.cloud-attachments/
+.freebuff/
+node_modules/
+.vercel/
+# stale root copies (site is served from public/)
+/app.js
+/data.js
+/index.html
+/styles.css
+/server.py
