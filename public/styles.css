@@ -1633,3 +1633,9 @@ a.reciter-row-item { text-decoration: none; color: inherit; }
   .live-stats { font-size: .72rem; }
   .brand-text small { display: none; }
 }
+
+@media (max-width: 480px) {
+  .header-actions .hdr-btn { font-size: .75rem; padding: 6px 8px; }
+  .header-actions .menu-wrap .nav-btn { font-size: .75rem; padding: 6px 8px; }
+  .live-stats { gap: 4px; }
+}
