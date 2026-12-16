@@ -1627,3 +1627,9 @@ a.reciter-row-item { text-decoration: none; color: inherit; }
   .nav-drop { position: static; min-width: 0; width: 100%; }
   .header-actions { gap: 8px; }
 }
+
+@media (max-width: 480px) {
+  .header-inner { padding: 8px 12px; gap: 8px; }
+  .live-stats { font-size: .72rem; }
+  .brand-text small { display: none; }
+}
