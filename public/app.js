@@ -1835,6 +1835,8 @@
     } else if ((m = path.match(/^\/s\/(\d+)\/?$/)) && surahByNum.has(+m[1])) {
       renderSurah(+m[1]);
       setNav('surahs');
+    } else if (path === '/' || path === '') {
+      renderHome(); setNav('home');
     } else if (path === '/404' || path === '/404/') {
       setTitle(t('notFound') || '404');
       app.innerHTML = `<div class="empty"><h2>404</h2><p>${esc(t('notFound') || 'الصفحة غير موجودة')}</p><a class="btn btn-gold" href="/" data-link>${esc(t('navHome'))}</a></div>`;
