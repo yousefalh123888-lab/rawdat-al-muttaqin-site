@@ -1337,7 +1337,7 @@
       if (oldBtn) oldBtn.remove();
       img.style.display = '';
       img.alt = t('loading');
-      img.src = `https://media.way2quran.com/mushaf/hafs/1024/page${String(page).padStart(3, '0')}.png?v=3`;
+      img.src = `/mushaf/hafs/1024/page${String(page).padStart(3, '0')}.png?v=3`;
       img.onerror = () => {
         img.style.display = 'none';
         if (!wrap.querySelector('.mr-retry')) {
