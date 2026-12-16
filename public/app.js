@@ -911,6 +911,25 @@
     });
   }
 
+  function renderAbout() {
+    setTitle(t('aboutPageTitle'));
+    app.innerHTML = `
+      <div class="page-head"><div><h1>${esc(t('aboutPageTitle'))}</h1><p class="section-sub">${esc(t('aboutPageSub'))}</p></div></div>
+      <section class="about"><div><h2>${esc(t('aboutTitle'))}</h2><p>${esc(t('aboutPageText'))}</p></div></section>`;
+  }
+  function renderContact() {
+    setTitle(t('contactPageTitle'));
+    app.innerHTML = `
+      <div class="page-head"><div><h1>${esc(t('contactPageTitle'))}</h1><p class="section-sub">${esc(t('contactPageSub'))}</p></div></div>
+      <section class="about"><div><h2>${esc(t('contactPageTitle'))}</h2><p>${esc(t('contactPageText'))}</p></div></section>`;
+  }
+  function renderPrivacy() {
+    setTitle(t('privacyPageTitle'));
+    app.innerHTML = `
+      <div class="page-head"><div><h1>${esc(t('privacyPageTitle'))}</h1><p class="section-sub">${esc(t('privacyPageSub'))}</p></div></div>
+      <section class="about"><div><h2>${esc(t('privacyPageTitle'))}</h2><p>${esc(t('privacyPageText'))}</p></div></section>`;
+  }
+
   /* ---------- Player ---------- */
   function trackTitle(tr) {
     if (tr.title) return tr.title + (tr.total > 1 ? ` (${t('partWord')} ${num(tr.i + 1)})` : '');
@@ -1127,11 +1146,20 @@
       <div id="radioList" class="reciter-list"></div>`;
     const listEl = document.getElementById('radioList');
     const input = document.getElementById('radioSearch');
+    function cleanRadioName(x) {
+      let n = String(x.n || '').replace(/---+/g, '').replace(/\*+/g, '').trim();
+      if (/^(أذاعة|اذاعة)\s*$/.test(n)) return '';
+      if (/قصص الأنبياء|صور من حياة/.test(n)) return '';
+      return n || '';
+    }
+    const cleanRadios = radios.map((x, i) => ({ ...x, _clean: cleanRadioName(x), _idx: i })).filter(x => x._clean);
+    // dedupe by cleaned name (keep first)
+    const seenNames = new Set();
+    const uniqueRadios = cleanRadios.filter(x => { if (seenNames.has(x._clean)) return false; seenNames.add(x._clean); return true; });
     function draw() {
       const q = input.value.trim();
-      const clean = n => String(n || '').replace(/---+/g, '').trim() || n;
-      const list = q ? radios.filter(x => matchHay(x.n, q)) : radios;
-      listEl.innerHTML = list.length ? list.map(x => `<div class="reciter-row-item"><span class="rank">${ICON.radio || ''}</span><span class="reciter-info"><strong>${esc(clean(x.n))}</strong><small>${esc(t('liveStream'))}</small></span><span class="surah-actions"><button class="icon-btn play-btn" type="button" data-radio="${radios.indexOf(x)}" title="${esc(t('listenTip'))}">${ICON.play}</button></span></div>`).join('') : `<div class="empty">${esc(t('noResults'))}</div>`;
+      const list = q ? uniqueRadios.filter(x => matchHay(x._clean, q)) : uniqueRadios;
+      listEl.innerHTML = list.length ? list.map(x => `<div class="reciter-row-item"><span class="rank">${ICON.radio || ''}</span><span class="reciter-info"><strong>${esc(x._clean)}</strong><small>${esc(t('liveStream'))}</small></span><span class="surah-actions"><button class="icon-btn play-btn" type="button" data-radio="${x._idx}" title="${esc(t('listenTip'))}">${ICON.play}</button></span></div>`).join('') : `<div class="empty">${esc(t('noResults'))}</div>`;
     }
     listEl.addEventListener('click', e => {
       const b = e.target.closest('[data-radio]');
@@ -1236,6 +1264,7 @@
       <div class="page-head"><div><h1>${esc(t('mReadListen'))}</h1><p class="section-sub">${esc(t('readListenSub'))}</p></div></div>
       <div class="toolbar">
         <select id="rlSurah" class="select">${surahs.map(s => `<option value="${s.n}">${num(s.n)}. ${esc(s.name)}</option>`).join('')}</select>
+        <input id="rlReciterSearch" type="search" class="select" placeholder="${esc(t('searchReciter'))}">
         ${reciterSelectHTML('rlReciter', full)}
         <button id="rlPlay" class="btn btn-gold btn-sm" type="button">${esc(t('btnListen'))}</button>
       </div>
@@ -1245,6 +1274,14 @@
     const textEl = document.getElementById('rlText');
     const def = full.find(r => squash(r.name).includes('مشاري')) || full[0];
     if (def) selR.value = String(def.id);
+    const rlSearch = document.getElementById('rlReciterSearch');
+    if (rlSearch) rlSearch.addEventListener('input', () => {
+      const q = rlSearch.value.trim();
+      const sel = document.getElementById('rlReciter');
+      const cur = sel.value;
+      sel.innerHTML = full.filter(r => !q || matchHay(r._hay, q)).map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+      if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+    });
     function draw() {
       textEl.innerHTML = `<div class="empty">${esc(t('loading'))}</div>`;
       loadQuranText().then(txt => {
@@ -1343,13 +1380,13 @@
           const retry = document.createElement('button');
           retry.className = 'btn btn-outline btn-sm mr-retry';
           retry.type = 'button';
-          retry.textContent = 'إعادة المحاولة';
+          retry.textContent = t('retry') || 'إعادة المحاولة';
           retry.addEventListener('click', () => draw());
           wrap.appendChild(retry);
         }
       };
       img.onload = () => { img.style.display = ''; const b = wrap.querySelector('.mr-retry'); if (b) b.remove(); };
-      img.src = `/mushaf/hafs/1024/page${String(page).padStart(3, '0')}.png?v=3`;
+      img.src = `https://media.way2quran.com/mushaf/hafs/1024/page${String(page).padStart(3, '0')}.png`;
     }
     document.getElementById('mrPrev').addEventListener('click', () => { if (page > 1) { page--; draw(); } });
     document.getElementById('mrNext').addEventListener('click', () => { if (page < 604) { page++; draw(); } });
@@ -1401,6 +1438,7 @@
       <div class="page-head"><div><h1>${esc(t('mRuqyah'))}</h1><p class="section-sub">${esc(t('ruqyahSub'))}</p></div></div>
       <div class="toolbar">
         <span class="section-sub">${esc(t('ruqyahReciter'))}</span>
+        <input id="rqReciterSearch" type="search" class="select" placeholder="${esc(t('searchReciter'))}">
         ${reciterSelectHTML('rqReciter', full)}
       </div>
       <div id="rqList"></div>`;
@@ -1408,6 +1446,14 @@
     const listEl = document.getElementById('rqList');
     const def = full.find(r => squash(r.name).includes('مشاري')) || full[0];
     if (def) selR.value = String(def.id);
+    const rqSearch = document.getElementById('rqReciterSearch');
+    if (rqSearch) rqSearch.addEventListener('input', () => {
+      const q = rqSearch.value.trim();
+      const sel = document.getElementById('rqReciter');
+      const cur = sel.value;
+      sel.innerHTML = full.filter(r => !q || matchHay(r._hay, q)).map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+      if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+    });
     listEl.innerHTML = `<div class="empty">${esc(t('loading'))}</div>`;
     loadQuranText().then(txt => {
       listEl.innerHTML = RUQYAH.map((it, i) => {
@@ -1437,6 +1483,7 @@
       <div class="page-head"><div><h1>${esc(t('mMemorize'))}</h1><p class="section-sub">${esc(t('memorizeSub'))}</p></div></div>
       <div class="toolbar">
         <select id="memSurah" class="select">${surahs.map(s => `<option value="${s.n}">${num(s.n)}. ${esc(s.name)}</option>`).join('')}</select>
+        <input id="memReciterSearch" type="search" class="select" placeholder="${esc(t('searchReciter'))}">
         ${reciterSelectHTML('memReciter', full)}
         <button id="memPlay" class="btn btn-gold btn-sm" type="button">${esc(t('btnListen'))}</button>
         <button id="memHide" class="chip" type="button">${esc(t('hideText'))}</button>
@@ -1448,6 +1495,14 @@
     const hideBtn = document.getElementById('memHide');
     const def = full.find(r => squash(r.name).includes('مشاري')) || full[0];
     if (def) selR.value = String(def.id);
+    const memSearch = document.getElementById('memReciterSearch');
+    if (memSearch) memSearch.addEventListener('input', () => {
+      const q = memSearch.value.trim();
+      const sel = document.getElementById('memReciter');
+      const cur = sel.value;
+      sel.innerHTML = full.filter(r => !q || matchHay(r._hay, q)).map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+      if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+    });
     let hidden = false;
     function draw() {
       textEl.classList.remove('hidden-text');
@@ -1492,12 +1547,23 @@
         <span id="khCount" class="mr-page"></span>
         <button id="khReset" class="chip ghost" type="button">${esc(t('resetKhatma'))}</button>
       </div>
-      <div class="toolbar">${reciterSelectHTML('khReciter', full)}</div>
+      <div class="toolbar">
+        <input id="khReciterSearch" type="search" class="select" placeholder="${esc(t('searchReciter'))}">
+        ${reciterSelectHTML('khReciter', full)}
+      </div>
       <div id="khList" class="surah-list"></div>`;
     const listEl = document.getElementById('khList');
     const selR = document.getElementById('khReciter');
     const def = full.find(r => squash(r.name).includes('مشاري')) || full[0];
     if (def) selR.value = String(def.id);
+    const khSearch = document.getElementById('khReciterSearch');
+    if (khSearch) khSearch.addEventListener('input', () => {
+      const q = khSearch.value.trim();
+      const sel = document.getElementById('khReciter');
+      const cur = sel.value;
+      sel.innerHTML = full.filter(r => !q || matchHay(r._hay, q)).map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+      if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+    });
     function draw() {
       const set = new Set(done);
       document.getElementById('khBar').style.width = (done.length / 114 * 100) + '%';
@@ -1871,6 +1937,12 @@
       setNav('surahs');
     } else if (path === '/' || path === '') {
       renderHome(); setNav('home');
+    } else if (path === '/about' || path === '/about/') {
+      renderAbout(); setNav('');
+    } else if (path === '/contact' || path === '/contact/') {
+      renderContact(); setNav('');
+    } else if (path === '/privacy' || path === '/privacy/') {
+      renderPrivacy(); setNav('');
     } else if (path === '/404' || path === '/404/') {
       setTitle(t('notFound') || '404');
       app.innerHTML = `<div class="empty"><h2>404</h2><p>${esc(t('notFound') || 'الصفحة غير موجودة')}</p><a class="btn btn-gold" href="/" data-link>${esc(t('navHome'))}</a></div>`;
@@ -1960,6 +2032,5 @@
   /* ---------- Init ---------- */
   vol.value = String(volume);
   applyLang();
-  initStats();
   render(location.pathname + location.search);
 })();
